@@ -14,7 +14,7 @@ try {
     }
     $taskFiles = @('compose.yaml', '.env.compose-ui.yaml', '.env.join-v1.yaml', 'compose.release.yaml')
     if ($Gpu) { $taskFiles += 'compose.release.gpu.yaml' }
-    if ($Observability) { $taskFiles += 'ops/langfuse/shopquery.compose.yaml' }
+    if ($Observability) { $taskFiles += 'compose.langfuse.yaml' }
     $taskCompose = @('compose', '-p', 'shopquery-ai', '--env-file', '.env', '--env-file', $ConfigPath)
     foreach ($taskFile in $taskFiles) { $taskCompose += @('-f', $taskFile) }
     $taskText = & docker @taskCompose config --format json

@@ -101,11 +101,11 @@ Kiểm tra không thay runtime, tại repository root:
 ```powershell
 ./scripts/release.ps1 -Observability
 Invoke-RestMethod http://127.0.0.1:8080/api/health
-docker compose -p langfuse --env-file ops/langfuse/.env -f ops/langfuse/compose.yaml ps
+docker compose --project-directory C:\Langfuse ps   # bộ Langfuse dùng chung, ngoài repo
 ```
 
 Thứ tự Compose đang dùng: `compose.yaml` → `.env.compose-ui.yaml` → `.env.join-v1.yaml`
-→ `compose.release.yaml` → `ops/langfuse/shopquery.compose.yaml`, đọc `.env` rồi `.env.release`.
+→ `compose.release.yaml` → `compose.langfuse.yaml`, đọc `.env` rồi `.env.release`.
 Không chạy base Compose một mình. Tên local override có `v1` là identifier tương thích,
 không phải deployment cũ có thể xóa.
 
@@ -165,7 +165,7 @@ model call giả. Metadata an toàn ghi model, latency, trạng thái và token 
 Embedding token usage/Knowledge cost có thể UNKNOWN. Gemini cost là ước tính theo
 managed list price, không phải hóa đơn. Retention tự động của edition self-host hiện tại
 chưa có cơ chế được nghiệm thu; backup/restore Langfuse chưa diễn tập. Không diễn giải
-UNKNOWN thành 0 hoặc synthetic trace thành full acceptance. [Runbook Langfuse](ops/langfuse/README.md).
+UNKNOWN thành 0 hoặc synthetic trace thành full acceptance. Langfuse là bộ dùng chung trên máy, ngoài repo: hướng dẫn ở `C:\Langfuse\README.md`.
 
 ## Tài liệu
 

@@ -2,9 +2,10 @@
 
 Runbook hiện hành cho một source `C:/Work/ShopQuery AI`, branch `main`, một ứng dụng
 [8080](http://127.0.0.1:8080), Compose project `shopquery-ai`.
-[Langfuse](http://127.0.0.1:3000) dùng chung nhiều dự án, tên Compose project `langfuse`
-theo chỉ thị04/11/2026. Datastores/mạng external giữ tên lịch sử `shopquery-observability_`
-để dùng đúng dữ liệu và endpoints hiện có; xem [chuyển tên và nghiệm thu](../ops/langfuse/README.md).
+[Langfuse](http://127.0.0.1:3000) là bộ dùng chung cho mọi dự án trên máy, đặt ngoài
+repo ở `C:\Langfuse` (Compose project `langfuse`, hướng dẫn `C:\Langfuse\README.md`).
+Từ 03/12/2026 bộ cũ trong `ops/langfuse/` cùng datastores/mạng `shopquery-observability_`
+đã gỡ; bộ mới bắt đầu trắng, trace cũ không còn. Đoạn dưới đây là lịch sử chuyển tên 04/11.
 Không dùng các image refs lịch sử làm cấu hình hiện hành.
 
 Chuyển tên ngày 04/11 đã hoàn tất: 6/6 dịch vụ Langfuse healthy; dữ liệu 84 bảng
@@ -49,17 +50,16 @@ Một Uvicorn worker, không source bind/reload trong release. Guest RAM mất k
 2. `.env.compose-ui.yaml`: private loopback port override.
 3. `.env.join-v1.yaml`: private approved JOIN override; tên giữ tương thích.
 4. `compose.release.yaml`: immutable images, protected volume, one worker.
-5. `ops/langfuse/shopquery.compose.yaml`: instrumentation và ingestion network.
+5. `compose.langfuse.yaml`: instrumentation, gửi trace tới `host.docker.internal:3000`.
 
-`.env`, `.env.release`, hai YAML local và `ops/langfuse/.env` phải giữ private.
-`.env.example`/`ops/langfuse/.env.example` chỉ là templates không chứa secrets.
+`.env`, `.env.release` và hai YAML local phải giữ private.
+`.env.example` chỉ là template không chứa secrets.
 `compose.dev.yaml`, `compose.gpu.yaml`, `compose.release.gpu.yaml` có scripts/tests
 tham chiếu; giữ làm maintenance opt-in. Không xóa chỉ vì tên dev/gpu/v1.
 
-Ingestion network `shopquery-observability_ingestion` chỉ có API và Langfuse Web;
-main Web/DB không nối datastore network Langfuse. API còn nối `shopquery-ai_backend`.
-Langfuse Web listen 0.0.0.0 bên trong container để nhận cả hai interfaces, host port
-vẫn 127.0.0.1:3000. Sáu pins/five volumes/backup limits ở [runbook Langfuse](../ops/langfuse/README.md).
+API gửi trace qua `host.docker.internal:3000` (cổng loopback của bộ dùng chung), không
+nối vào mạng nội bộ của Langfuse; main Web/DB không liên quan tới Langfuse. API chỉ nối
+`shopquery-ai_backend`. Phiên bản, volumes và cách nâng cấp Langfuse ở `C:\Langfuse\README.md`.
 
 ## Kiểm tra chỉ đọc
 
@@ -67,7 +67,7 @@ vẫn 127.0.0.1:3000. Sáu pins/five volumes/backup limits ở [runbook Langfuse
 ./scripts/release.ps1 -Observability
 Invoke-RestMethod http://127.0.0.1:8080/api/health
 docker ps --format '{{.Names}} {{.Status}}'
-docker compose -p langfuse --env-file ops/langfuse/.env -f ops/langfuse/compose.yaml ps
+docker compose --project-directory C:\Langfuse ps   # bộ Langfuse dùng chung, ngoài repo
 ```
 
 `release.ps1` không có `-Deploy` chỉ kiểm; fail khi source/image/config drift.
@@ -110,7 +110,7 @@ Khi thật sự cần restart cùng image/config, dùng đúng services và đ�
 ```powershell
 $releaseCompose = @('compose','-p','shopquery-ai','--env-file','.env','--env-file','.env.release',
   '-f','compose.yaml','-f','.env.compose-ui.yaml','-f','.env.join-v1.yaml',
-  '-f','compose.release.yaml','-f','ops/langfuse/shopquery.compose.yaml')
+  '-f','compose.release.yaml','-f','compose.langfuse.yaml')
 docker @releaseCompose restart api
 ./scripts/release.ps1 -Observability
 ```

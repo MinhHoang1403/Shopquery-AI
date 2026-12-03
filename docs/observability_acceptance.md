@@ -2,7 +2,7 @@
 
 **LANGFUSE_READY_WITH_LIMITATIONS** trong phạm vi nghiệm thu27/10/2026.
 Không chạy lại provider trong closeout29/10. Sáu service chính thức và volumes được giữ;
-startup/recovery ở [runbook](../ops/langfuse/README.md), hiện trạng cuối ở
+startup/recovery: bộ dùng chung `C:\Langfuse` (từ 03/12/2026 thay bộ cũ `ops/langfuse/`, dữ liệu cũ đã xóa), hiện trạng cuối ở
 [PROJECT_CLOSEOUT](PROJECT_CLOSEOUT.md). Các application revisions sau đó nằm trong
 [deployment](deployment.md) và [correctness review](correctness_review.md).
 

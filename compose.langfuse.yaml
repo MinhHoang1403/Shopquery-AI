@@ -1,17 +1,16 @@
 # Optional override of the existing shopquery-ai release, never a second application stack.
+# Trace gửi tới bộ Langfuse dùng chung trên máy (C:\Langfuse, ngoài repo, cổng 127.0.0.1:3000).
+# API đi qua host.docker.internal nên không nối vào mạng nội bộ của Langfuse.
 services:
   api:
     environment:
       LANGFUSE_ENABLED: ${LANGFUSE_ENABLED:-false}
       LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
       LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
-      LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-http://langfuse-web:3000}
+      LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-http://host.docker.internal:3000}
       LANGFUSE_MEDIA_UPLOAD_ENABLED: "false"
       # SDK BatchSpanProcessor drops excess spans instead of blocking the chatbot.
       OTEL_BSP_MAX_QUEUE_SIZE: "512"
-    networks: [backend, observability]
-
-networks:
-  observability:
-    external: true
-    name: shopquery-observability_ingestion
+    # Docker Desktop đã có host.docker.internal; dòng này để Linux cũng phân giải được.
+    extra_hosts:
+      - host.docker.internal:host-gateway
